@@ -1,0 +1,20 @@
+[build]
+target = "index.html"
+public_url = "./"
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8080
+serve_base = "/"
+ws_base = "/"
+
+[serve.headers]
+X-Layr-Development = "1"
+
+[watch]
+watch = ["index.html", "Cargo.toml", "Cargo.lock", "app", "crates", "packaging"]
+
+[[hooks]]
+stage = "post_build"
+command = "cargo"
+command_arguments = ["run", "--offline", "--locked", "--quiet", "-p", "layr-pack", "--target-dir", "target/layr-pack"]

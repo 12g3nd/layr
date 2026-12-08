@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="340" viewBox="0 0 1600 340">
+  <defs>
+    <radialGradient id="night" cx="65%" cy="71%" r="85%">
+      <stop stop-color="#161325"/>
+      <stop offset=".53" stop-color="#0a0912"/>
+      <stop offset="1" stop-color="#040408"/>
+    </radialGradient>
+    <linearGradient id="satin" gradientUnits="userSpaceOnUse" x1="34" y1="280" x2="66" y2="366">
+      <stop stop-color="#17132c"/>
+      <stop offset=".38" stop-color="#49416a"/>
+      <stop offset=".52" stop-color="#28233d"/>
+      <stop offset="1" stop-color="#0a0911"/>
+    </linearGradient>
+    <linearGradient id="reverse" gradientUnits="userSpaceOnUse" x1="1074" y1="59" x2="1191" y2="235">
+      <stop stop-color="#b0a0df"/>
+      <stop offset=".13" stop-color="#61558d"/>
+      <stop offset=".38" stop-color="#302947"/>
+      <stop offset=".76" stop-color="#110f1d"/>
+      <stop offset="1" stop-color="#322940"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="994" y1="38" x2="1407" y2="147">
+      <stop stop-color="#161322"/>
+      <stop offset=".26" stop-color="#272239"/>
+      <stop offset=".45" stop-color="#534763"/>
+      <stop offset=".56" stop-color="#393042"/>
+      <stop offset=".75" stop-color="#211b2d"/>
+      <stop offset="1" stop-color="#100d19"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="802" x2="1565">
+      <stop stop-color="#554a7e" stop-opacity="0"/>
+      <stop offset=".19" stop-color="#a398d7" stop-opacity=".6"/>
+      <stop offset=".48" stop-color="#ead3a2"/>
+      <stop offset=".59" stop-color="#a68a71"/>
+      <stop offset=".83" stop-color="#796b9e"/>
+      <stop offset="1" stop-color="#493952" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1600v340H0z"/>
+  <!-- A low sweep gives the wordmark clear space above the first fold. -->
+  <path fill="url(#satin)" d="M-48 203c126 32 216 119 393 121 131 2 233-40 350-73-117 49-199 113-338 139H-48Z"/>
+  <path fill="none" stroke="#73679c" stroke-opacity=".52" stroke-width="1.2"
+        d="M-48 203c126 32 216 119 393 121 131 2 233-40 350-73"/>
+  <!-- A single rising edge turns back on itself, revealing the underside. -->
+  <path fill="url(#reverse)" d="M675 367c144-26 221-107 310-193 85-83 147-119 220-113 99 8 182 92 264 122-106-5-180-48-264-40-151 14-251 240-426 259Z"/>
+  <path fill="url(#face)" d="M675 367c169-2 278-114 403-222 94-81 179-129 284-149 76-14 173-17 266 4l22 133c-134-32-242-46-350-10-170 56-286 210-434 261Z"/>
+  <path fill="none" stroke="url(#rim)" stroke-width="2.4"
+        d="M675 367c169-2 278-114 403-222 94-81 179-129 284-149 76-14 173-17 266 4"/>
+  <path fill="#171320" d="M867 384c148-51 264-205 434-261 108-36 215-23 350 10v17c-138-25-234-36-343 0-176 59-279 198-428 248Z"/>
+  <path fill="none" stroke="url(#rim)" stroke-opacity=".74" stroke-width="1.35"
+        d="M867 384c148-51 264-205 434-261 108-36 215-23 350 10"/>
+  <path fill="none" stroke="url(#rim)" stroke-opacity=".43" stroke-width="1"
+        d="M926 358c134-58 221-168 381-218 105-33 200-22 331 5"/>
+</svg>

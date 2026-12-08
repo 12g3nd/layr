@@ -1,0 +1,8 @@
+[workspace]
+members = ["app", "crates/engine", "crates/renderer", "crates/worker", "packaging"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+opt-level = "s"
+codegen-units = 1

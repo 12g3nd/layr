@@ -1,0 +1,103 @@
+.elements-panel, .el-browser, .el-library {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    color: #f0f0f0;
+}
+.elements-panel p, .elements-panel ul { margin: 0; }
+.elements-panel p, .el-credits li span {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.elements-panel button { font: inherit; cursor: pointer; }
+.elements-panel .ed-field { display: grid; gap: 5px; color: #b6b6b6; font-size: 12px; }
+.elements-panel input[type=text] { width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid #484848; border-radius: 5px; background: #2c2c2c; color: #f0f0f0; font: inherit; }
+.elements-panel button:disabled { cursor: progress; opacity: .6; }
+.el-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 7px;
+    background: #191919;
+    padding: 3px;
+    gap: 2px;
+}
+.el-tabs button {
+    min-height: 33px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: none;
+    color: #a6a6a6;
+    font-size: 12px;
+    font-weight: 600;
+}
+.el-tabs [aria-pressed=true] { background: #303030; border-color: #414141; color: #f0f0f0; }
+.el-tabs button:hover, .el-suggestions button:hover, .el-action:hover { color: #fff; background: #383838; }
+.el-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.el-suggestions button, .el-action {
+    background: #2c2c2c;
+    border: 1px solid #383838;
+    border-radius: 15px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: #e5e5e5;
+}
+.el-action { justify-self: start; }
+.el-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(45px,1fr)); gap: 5px; }
+.el-grid:empty, .el-library-list:empty { display: none; }
+.el-grid .el-tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 6px;
+    min-width: 0;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    background: #2a2a2a;
+    cursor: grab;
+}
+.el-grid .el-tile:hover, .el-library-row:hover { background: #353535; border-color: #555; }
+.el-tile img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.editor .elements-panel .el-drop {
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+    padding: 16px 4px;
+    border: 1px dashed #626262;
+    border-radius: 7px;
+    background: #272727;
+    color: #f0f0f0;
+}
+.el-drop strong { font-size: 13px; }
+.el-drop span { font-size: 11px; color: #aaa; }
+.editor .elements-panel .el-drop:hover, .editor .elements-panel .el-drop.el-over { border-color: #00a8e8; background: #2c2c2c; }
+.el-library-list { display: grid; gap: 5px; }
+.el-library-row { display: flex; min-width: 0; border: 1px solid #383838; border-radius: 6px; background: #292929; }
+.editor .elements-panel .el-library-item, .editor .elements-panel .el-remove {
+    background: none;
+    border: 0;
+    color: #ddd;
+    min-width: 0;
+    padding: 5px;
+}
+.editor .elements-panel .el-library-item { display: flex; align-items: center; justify-content: flex-start; flex: 1; gap: 7px; text-align: left; }
+.el-library-item img { width: 32px; height: 32px; object-fit: contain; }
+.el-library-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.el-remove { display: grid; place-items: center; width: 29px; flex: none; color: #aaa; }
+.el-remove svg { width: 15px; height: 15px; }
+.el-feedback[hidden] { display: none; }
+.el-credits { border-top: 1px solid #383838; padding-top: 9px; }
+.elements-panel summary { color: #bbb; cursor: pointer; font-size: 12px; }
+.elements-panel details[open] > summary { margin-bottom: 8px; }
+.el-credits ul { display: grid; padding: 0; gap: 7px; list-style: none; margin-bottom: 8px; }
+.el-credits li { display: grid; overflow-wrap: anywhere; }
+.el-credits li a { color: #5acbff; }
+.el-credits li details > p { margin-top: 6px; white-space: pre-line; }
+.el-credits strong { font-size: 12px; font-weight: 600; }
+.elements-panel :where(button, summary, input, select):focus-visible {
+    outline: 2px solid #00a8e8;
+    outline-offset: 2px;
+}

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Layr editor controls, drawn on a 24-unit optical grid. -->
+  <symbol id="home" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M2.3 10.6 11.1 3a1.4 1.4 0 0 1 1.8 0l8.8 7.6-1.5 1.8-1.3-1.1v9.1h-5.1v-6.1h-3.6v6.1H5.1v-9.1l-1.3 1.1Z"/>
+  </symbol>
+  <symbol id="arrange" viewBox="0 0 24 24" fill="currentColor">
+    <path d="m4.2 2.8 15.5 9.9-6.5 1.4 3.6 6.3-2.9 1.5-3.6-6.2-4.5 5Z"/>
+  </symbol>
+  <symbol id="crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+    <path d="M6.1 3.4v14.5h14.5M3.4 6.1h14.5v14.5"/>
+    <path d="m10.4 13.6 3.2-3.2" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="cutout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6.3" cy="17.6" r="2.9"/><circle cx="17.6" cy="17.6" r="2.9"/>
+    <path d="m8.2 15.4 10.9-12M15.6 15.4 5 3.4"/>
+    <circle cx="12.1" cy="10.9" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <path d="M3.1 6h3.3m5.1 0h9.4M3.1 12h10.6m5.1 0h2.1M3.1 18h5.7m5.1 0h7"/>
+    <circle cx="9" cy="6" r="2.45"/><circle cx="16.2" cy="12" r="2.45"/><circle cx="11.4" cy="18" r="2.45"/>
+  </symbol>
+  <symbol id="effect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <path d="m13.7 2.8-9 10.2 5.7.4-1.3 7.8 10.2-11.9-6.2.2Z"/>
+  </symbol>
+  <symbol id="filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <circle cx="12" cy="8.5" r="5.2"/><circle cx="8.1" cy="15.1" r="5.2"/><circle cx="15.9" cy="15.1" r="5.2"/>
+  </symbol>
+  <symbol id="liquify" viewBox="0 0 6.3499999 6.3500002" fill="none" stroke="currentColor" stroke-linecap="round">
+    <g transform="scale(.2645833)" stroke-width="2.1">
+      <path d="M3.1 6.3c4.4-.1 5.1 4.5 9.1 4.5 3.8 0 5.4-5 8.7-4.8M3.1 11.8c4.2 0 5.1 4.2 9 4.2 3.9 0 5.3-4.9 8.8-4.7M3.1 17.2c4.1 0 5.2 3.6 8.9 3.6 3.6 0 5.4-4.1 8.9-4.4"/>
+    </g>
+  </symbol>
+  <symbol id="retouch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+    <g transform="rotate(-42 12 12)">
+      <rect x="1.8" y="7.4" width="20.4" height="9.2" rx="4.6"/>
+      <path d="M8.3 7.9v8.2m7.4-8.2v8.2"/>
+      <g fill="currentColor" stroke="none"><circle cx="10.6" cy="10.8" r=".8"/><circle cx="13.4" cy="13.2" r=".8"/></g>
+    </g>
+  </symbol>
+  <symbol id="draw" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M9.2 13.2c3.9-5.9 7.5-9.2 11.2-10.8.7-.3 1.2.3.9 1-1.4 3.9-4.9 8-9.2 12.1Z"/>
+    <path d="M10.6 16.1c.8 2.5-1 5.5-4.6 5.3-1.8-.1-3.1-.6-4.1-1.7 1.5.1 2.3-.9 2.7-2.5.6-2.7 3.4-3.9 6-1.1Z"/>
+  </symbol>
+  <symbol id="text" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M3.1 4h17.8l.4 5.2h-2l-1-2.8h-4.7v12.4l2.8.6v1.5H7.6v-1.5l2.8-.6V6.4H5.7l-1 2.8h-2Z"/>
+  </symbol>
+  <symbol id="elements" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M4.7 3.4h11.1a3 3 0 0 1 3 3v6.9c-.1 3.1-4.7 7.8-8 7.8H6.2a3.3 3.3 0 0 1-3.3-3.3V5.2a1.8 1.8 0 0 1 1.8-1.8Z"/>
+    <path d="M10.9 20.4v-4.6a3 3 0 0 1 3-3h4.3"/>
+    <path d="M6.5 7.4h5.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5v11.9m-4.4-4.1 4.4 4.4 4.4-4.4M4.3 15v4.9h15.4V15"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+    <path d="M9 2.9v12.2M2.9 9h12.2"/>
+  </symbol>
+  <symbol id="layers" viewBox="0 0 6.35 6.35" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="scale(.2645833)" stroke-width="2">
+      <path d="m2.6 8.4 9.4-5.3 9.4 5.3-9.4 5.3Zm.6 4.5 8.8 4.9 8.8-4.9m-17.6 4.2 8.8 4.8 8.8-4.8"/>
+    </g>
+  </symbol>
+  <symbol id="undo" viewBox="0 0 436.48 436.48" fill="none" stroke="currentColor" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M155 73 59 165l96 94M67 165h159c93 0 142 49 142 137v41"/>
+  </symbol>
+  <symbol id="redo" viewBox="0 0 436.48 436.48" fill="none" stroke="currentColor" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m281 73 96 92-96 94m88-94H210c-93 0-142 49-142 137v41"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 21.9 21.9" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round">
+    <path d="m4.7 4.7 12.5 12.5m0-12.5L4.7 17.2"/>
+  </symbol>
+  <symbol id="zoom" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="6.7" cy="6.7" r="4.8"/><path d="m10.3 10.3 4 4M4.6 6.7h4.2M6.7 4.6v4.2"/>
+  </symbol>
+  <symbol id="zoom-out" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="6.7" cy="6.7" r="4.8"/><path d="m10.3 10.3 4 4M4.6 6.7h4.2"/>
+  </symbol>
+  <symbol id="more" viewBox="0 0 32 16" fill="currentColor">
+    <circle cx="5.3" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><circle cx="26.7" cy="8" r="2.6"/>
+  </symbol>
+  <symbol id="layer-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+    <path d="M2.2 12c2.6-4 5.7-6.1 9.8-6.1s7.3 2.1 9.8 6.1c-2.5 4-5.7 6.1-9.8 6.1S4.8 16 2.2 12Z"/>
+    <circle cx="12" cy="12" r="2.6"/>
+  </symbol>
+  <symbol id="layer-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <path d="M4.2 4.2 19.8 19.8M9.2 6.4c4.8-1.4 9.3.6 12.5 5.6a17.8 17.8 0 0 1-3 3.6M5.8 8.2a15.4 15.4 0 0 0-3.5 3.8c3.2 4.9 7.5 7 12.4 5.8"/>
+  </symbol>
+  <symbol id="layer-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <rect x="5.1" y="10.5" width="13.8" height="10" rx="2.3"/><path d="M8.2 10V7.3a3.8 3.8 0 0 1 7.6 0V10m-3.8 4.6v2"/>
+  </symbol>
+  <symbol id="layer-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <rect x="5.1" y="10.5" width="13.8" height="10" rx="2.3"/><path d="M9.1 10V6.7a4 4 0 0 1 7.8-1.2M12 14.6v2"/>
+  </symbol>
+  <symbol id="layer-grip" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="8.7" cy="6" r="1.55"/><circle cx="15.3" cy="6" r="1.55"/>
+    <circle cx="8.7" cy="12" r="1.55"/><circle cx="15.3" cy="12" r="1.55"/>
+    <circle cx="8.7" cy="18" r="1.55"/><circle cx="15.3" cy="18" r="1.55"/>
+  </symbol>
+  <symbol id="layer-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m5.7 14.8 6.3-6 6.3 6"/>
+  </symbol>
+  <symbol id="layer-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m5.7 9.2 6.3 6 6.3-6"/>
+  </symbol>
+  <symbol id="layer-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <rect x="3.1" y="4.8" width="17.8" height="14.4" rx="2"/>
+    <path d="m4.1 17.7 5.2-6.4 4.7 5 2.7-2.9 3.1 3.4"/>
+    <circle cx="15.9" cy="9" r="1.35" fill="currentColor" stroke="none"/>
+  </symbol>
+</svg>
