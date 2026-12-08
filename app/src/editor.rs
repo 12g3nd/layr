@@ -639,15 +639,15 @@ pub fn Editor(
                         <button title="Zoom in (+)" aria-label="Zoom in" on:click=move |_| scale_by(1.25)><Mark what="zoom"/></button>
                     </div>
                     <div class="ed-history" role="group" aria-label="Edit history">
-                        <button aria-label="Undo" title="Undo (Ctrl/?+Z)" disabled=move || !history_enabled(false) on:click=move |_| edit.run(LayerEdit::Undo)><span>"Undo"</span><Mark what="undo"/></button>
-                        <button aria-label="Redo" title="Redo (Ctrl/?+Shift+Z)" disabled=move || !history_enabled(true) on:click=move |_| edit.run(LayerEdit::Redo)><Mark what="redo"/><span>"Redo"</span></button>
+                        <button aria-label="Undo" title="Undo (Ctrl+Z)" disabled=move || !history_enabled(false) on:click=move |_| edit.run(LayerEdit::Undo)><span>"Undo"</span><Mark what="undo"/></button>
+                        <button aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled=move || !history_enabled(true) on:click=move |_| edit.run(LayerEdit::Redo)><Mark what="redo"/><span>"Redo"</span></button>
                     </div>
                 </div>
                 <div class="ed-actions">
                     <button class="ed-close" title="Close and return to projects" disabled=move || exporting.get() on:click=return_home>"Close"</button>
                     <button class="ed-download" title=move||if ui.has_draft(){"Apply or cancel the current preview before downloading"}else{"Export image"}
                         disabled=move || layer_busy.get() || previewing.get() || ui.has_draft() on:click=open_export>
-                        <Mark what="save"/>{move || if exporting.get() {"Saving…"} else {"Save"}}
+                        <Mark what="save"/>"Save"
                     </button>
                 </div>
             </footer>

@@ -69,7 +69,7 @@ void main() {
     }
     vec4 pixel = texture(source_image, point / dimensions);
     vec2 cell = floor(point * scale / checker_size);
-    float checker = mix(0.78, 0.89, mod(cell.x + cell.y, 2.0));
+    float checker = mix(0.165, 0.22, mod(cell.x + cell.y, 2.0));
     color = vec4(pixel.rgb + vec3(checker) * (1.0 - pixel.a), 1.0);
 }"#;
 

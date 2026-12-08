@@ -51,22 +51,25 @@ fn blob(data: &[u8], mime: &str) -> Result<Blob, String> {
 }
 
 async fn load_font(text: &TextSpec) -> Result<String, String> {
-    let (weight, url) = match text.font.as_str() {
-        "DM Sans" => ("400", "./media/dm-sans-latin.woff2"),
-        "Fahkwang" => ("600", "./media/fahkwang-semibold-latin.woff2"),
+    let (family, weight, url) = match text.font.as_str() {
+        "DM Sans" => ("DM Sans", "400", "./media/dm-sans-latin.woff2"),
+        "DM Sans Light" => ("DM Sans", "300", "./media/dm-sans-latin.woff2"),
+        "DM Sans Bold" => ("DM Sans", "700", "./media/dm-sans-latin.woff2"),
+        "DM Sans Black" => ("DM Sans", "900", "./media/dm-sans-latin.woff2"),
+        "Fahkwang" => ("Fahkwang", "600", "./media/fahkwang-semibold-latin.woff2"),
         _ => return Err("The text layer uses an unavailable typeface.".into()),
     };
     let fonts: FontFaceSet = Reflect::get(&scope(), &"fonts".into())
         .map_err(js_error)?
         .dyn_into()
         .map_err(js_error)?;
-    let font = FontFace::new_with_str(&text.font, &format!("url('{url}')")).map_err(js_error)?;
+    let font = FontFace::new_with_str(family, &format!("url('{url}')")).map_err(js_error)?;
     font.set_weight(weight);
     JsFuture::from(font.load().map_err(js_error)?)
         .await
         .map_err(js_error)?;
     fonts.add(&font).map_err(js_error)?;
-    Ok(format!("{weight} {}px \"{}\"", text.size, text.font))
+    Ok(format!("{weight} {}px \"{family}\"", text.size))
 }
 
 enum Artwork {
