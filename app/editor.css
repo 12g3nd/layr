@@ -163,10 +163,10 @@
     z-index: 2;
     width: 28px;
     height: 28px;
-    border: 1px solid #444;
+    border: 1px solid #4a4a4a;
     border-radius: 50%;
-    background: var(--editor-panel);
-    color: rgb(255 255 255 / 40%);
+    background: #3a3a3a;
+    color: #e6e6e6;
 }
 .ed-strip-toggle svg { width: 10px; height: 10px; }
 .ed-strip-closed .ed-strip-toggle { top: 25px; left: -85px; width: 48px; height: 48px; border-width: 2px; }
@@ -215,7 +215,8 @@
     background: rgb(0 0 0 / 10%);
 }
 .ed-background i { display: block; width: 100%; height: 100%; }
-.editor .ed-strip-toggle:hover, .editor .ed-background:hover { border-color: var(--editor-dim); }
+.editor .ed-strip-toggle:hover { background: #464646; border-color: #666; color: #fff; }
+.editor .ed-background:hover { border-color: var(--editor-dim); }
 
 .ed-popover, .ed-canvas-message, .ed-save-warning {
     position: absolute;
@@ -283,8 +284,8 @@
 .ed-footer, .ed-view-controls, .ed-zoom-controls, .ed-history, .ed-actions { display: flex; align-items: center; }
 .ed-footer {
     justify-content: flex-end;
-    height: 50px;
-    padding: 0 10% 0 var(--rail-width);
+    min-height: calc(50px + env(safe-area-inset-bottom));
+    padding: 0 10% env(safe-area-inset-bottom) var(--rail-width);
     background: var(--editor-panel);
     white-space: nowrap;
 }
@@ -311,15 +312,15 @@
 .editor .ed-actions button { width: 120px; height: 32px; border-radius: 999px; font-size: 13px; }
 .editor .ed-actions .ed-close { height: 34px; border: 1px solid rgb(255 255 255 / 50%); color: var(--editor-dim); }
 .editor .ed-close:hover { background: rgb(255 255 255 / 5%); color: #fff; }
-.editor .ed-download { gap: 5px; background: var(--accent); color: white; }
+.editor .ed-download { gap: 5px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .ed-download svg { width: 18px; height: 18px; }
-.editor .ed-download:not(:disabled):hover { filter: brightness(1.12); }
+.editor .ed-download:not(:disabled):hover { background: var(--accent-hover); }
 .editor .ed-actions button:active:not(:disabled),
 .editor .ed-add-layer:active:not(:disabled),
 .editor .ed-strip-toggle:active:not(:disabled),
 .editor .ed-option:active:not(:disabled),
 .editor :is(.ed-layer-switches, .ed-layer-order) button:active:not(:disabled) { transform: scale(0.97); }
-.editor .ed-download:disabled { background: #3a3a3a; color: var(--editor-dim); }
+.editor .ed-download:disabled { background: var(--surface-3); color: rgb(255 255 255 / 45%); opacity: 1; cursor: not-allowed; }
 
 .ed-layer-grip {
     position: absolute;
@@ -430,24 +431,27 @@
 @media (max-width: 700px) {
     .editor { --rail-width: 48px; --strip-width: 64px; }
     .ed-strip-toggle { transform: scale(.85); }
+    .editor .ed-tool { flex: 0 0 40px; width: 40px; }
+    .editor .ed-zoom-controls button { width: 40px; height: 40px; }
+    .editor .ed-history button { min-height: 40px; }
     .ed-zoom-controls, .ed-history, .ed-actions { margin-left: 6px; padding-left: 6px; }
     .ed-actions { gap: 6px; }
-    .editor .ed-actions button { width: 68px; }
-    .ed-percent { width: 44px; }
+    .editor .ed-actions button { width: 68px; height: 40px; }
+    .ed-percent { width: 44px; height: 40px; }
     .ed-layer-options { height: 48px; }
     .ed-background { max-height: 34px; }
 }
 @media (max-width: 490px) {
-    .editor { --rail-width: 43px; --strip-width: 54px; }
-    .ed-rail { bottom: 77px; }
-    .editor .ed-tool { flex-basis: 36px; width: 36px; }
+    .editor { --rail-width: 48px; --strip-width: 54px; }
+    .ed-rail { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .editor .ed-tool { flex-basis: 40px; width: 40px; }
     .ed-tool-list { gap: 0; margin-top: 10px; overflow-y: auto; scrollbar-width: none; }
     .ed-tool-name { display: none !important; }
-    .ed-footer { flex-direction: column; justify-content: center; gap: 4px; height: 77px; padding: 0 5px; }
+    .ed-footer { flex-direction: column; justify-content: center; gap: 4px; min-height: calc(88px + env(safe-area-inset-bottom)); padding: 4px 5px calc(4px + env(safe-area-inset-bottom)); }
     .ed-view-controls { order: 2; }
     .ed-zoom-controls, .ed-actions { margin: 0; padding: 0; border: 0; }
     .ed-actions { gap: 10px; }
-    .editor .ed-actions button { width: 100px; }
+    .editor .ed-actions button { width: 100px; height: 40px; }
     .ed-history { margin-left: 4px; padding-left: 4px; }
     .ed-percent { width: 54px; }
 }

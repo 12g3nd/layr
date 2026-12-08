@@ -207,8 +207,9 @@ button { cursor: pointer; }
 }
 .landing .action:active:not(:disabled) { transform: scale(0.97); }
 .landing .action:not(:disabled):hover, .landing .preset-row button:hover { background: #444; }
-.landing .action.primary { background: var(--accent); color: #101820; font-weight: 600; }
+.landing .action.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .landing .action.primary:not(:disabled):hover { background: var(--accent-hover); }
+.landing .action.primary:disabled { background: var(--surface-3); color: rgb(255 255 255 / 45%); opacity: 1; cursor: not-allowed; }
 .landing .open-image { height: 40px; width: min(90%, 280px); }
 .landing .open-image .ui-icon { width: 16px; height: 16px; }
 .landing .action-row { display: flex; justify-content: center; gap: 5px; }
@@ -393,6 +394,7 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 650px) {
+  .landing .create-dialog input:is([type=text], [type=number]) { font-size: 16px; }
   .landing .start-layout { flex-direction: column; margin-top: 20px; }
   .landing .start-actions { min-width: 0; width: auto; border-radius: 15px; }
   .landing .start-copy { width: auto; padding: 12px 4px; }

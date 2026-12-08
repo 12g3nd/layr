@@ -78,8 +78,10 @@
 .ed-export footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px 20px; }
 .editor .ed-export footer button { color: #eee; padding: 0 20px; min-height: 36px; border: 1px solid #555; border-radius: 20px; background: transparent; font: inherit; }
 .editor .ed-export footer button:active:not(:disabled) { transform: scale(0.97); }
-.editor .ed-export footer .ed-export-confirm { background: #00a8e8; border-color: #00a8e8; color: #111; font-weight: 700; }
+.editor .ed-export footer .ed-export-confirm { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.editor .ed-export footer .ed-export-confirm:not(:disabled):hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .editor .ed-export footer button:disabled { opacity: .45; }
+.editor .ed-export footer .ed-export-confirm:disabled { background: var(--surface-3); border-color: var(--surface-3); color: rgb(255 255 255 / 45%); opacity: 1; cursor: not-allowed; }
 @media (max-width: 560px) {
     .ed-export-body { grid-template-columns: 1fr; gap: 12px; }
     .ed-export-image { min-height: 0; height: 100px; }
