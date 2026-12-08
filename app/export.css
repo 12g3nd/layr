@@ -10,13 +10,56 @@
     border-radius: 16px;
     box-shadow: 0 18px 64px #0009;
     font: 500 14px/1.45 "DM Sans", system-ui, sans-serif;
+    opacity: 0;
+    transform: scale(0.98);
+    transition: opacity var(--dur-modal) var(--ease-out), transform var(--dur-modal) var(--ease-out), overlay var(--dur-modal) allow-discrete, display var(--dur-modal) allow-discrete;
 }
-.ed-export::backdrop { background: #000a; }
+.ed-export[open] {
+    opacity: 1;
+    transform: none;
+}
+@starting-style {
+    .ed-export[open] {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+    }
+}
+.ed-export::backdrop {
+    background: rgb(0 0 0 / 0%);
+    transition: background-color var(--dur-modal) var(--ease-out), overlay var(--dur-modal) allow-discrete, display var(--dur-modal) allow-discrete;
+}
+.ed-export[open]::backdrop { background: #000a; }
+@starting-style {
+    .ed-export[open]::backdrop { background: rgb(0 0 0 / 0%); }
+}
 .ed-export h2 { margin: 0; padding: 20px 24px 14px; font-size: 20px; font-weight: 600; }
 .ed-export-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 24px; }
 .ed-export-preview { min-width: 0; display: flex; flex-direction: column; gap: 7px; margin: 0; }
-.ed-export-image { display: grid; place-items: center; min-height: 150px; height: 100%; max-height: 282px; border: 1px solid #383838; border-radius: 8px;
-    background: repeating-conic-gradient(#343434 0 25%, #292929 0 50%) 50% / 16px 16px; overflow: hidden; }
+.ed-export-image {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 150px;
+    height: 100%;
+    max-height: 282px;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    background: repeating-conic-gradient(#343434 0 25%, #292929 0 50%) 50% / 16px 16px;
+    overflow: hidden;
+}
+.ed-export-loading .ed-export-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 8%) 50%, transparent 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+    pointer-events: none;
+}
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
 .ed-export-image img { display: block; width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 .ed-export figcaption, .ed-export label { color: #aaa; font-size: 12px; }
 .ed-export-fields, .ed-export label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -27,12 +70,14 @@
 .ed-export input[type=color] { max-width: 70px; padding: 3px; }
 .ed-export input[type=range], .ed-export progress { width: 100%; accent-color: #00a8e8; }
 .editor .ed-export-format button { padding: 8px 4px; border: 1px solid #383838; border-radius: 6px; background: #2c2c2c; color: #bbb; font: inherit; }
+.editor .ed-export-format button:active:not(:disabled) { transform: scale(0.97); }
 .editor .ed-export-format button[aria-pressed=true] { color: #f0f0f0; border-color: #00a8e8; background: #263740; }
 .ed-export-status { min-height: 20px; padding: 12px 24px 0; color: #aaa; font-size: 12px; }
 .ed-export-status p { margin: 2px 0; }
 .ed-export-status [role=alert] { color: #ffb7a8; }
 .ed-export footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px 20px; }
 .editor .ed-export footer button { color: #eee; padding: 0 20px; min-height: 36px; border: 1px solid #555; border-radius: 20px; background: transparent; font: inherit; }
+.editor .ed-export footer button:active:not(:disabled) { transform: scale(0.97); }
 .editor .ed-export footer .ed-export-confirm { background: #00a8e8; border-color: #00a8e8; color: #111; font-weight: 700; }
 .editor .ed-export footer button:disabled { opacity: .45; }
 @media (max-width: 560px) {

@@ -25,6 +25,24 @@
   --text: #f0f0f0;
   --muted: #9a9a9a;
   --accent: #00a8e8;
+  --brand: #e8ba61;
+  --on-accent: #04141b;
+  --accent-hover: #31baf0;
+  --surface-2: #2c2c2c;
+  --surface-3: #3a3a3a;
+  --hairline: #383838;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-pop: 180ms;
+  --dur-modal: 240ms;
+  --dur-drawer: 300ms;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 6%);
   background: var(--bg);
   color: var(--text);
 }
@@ -102,22 +120,36 @@ button { cursor: pointer; }
   color: #b7b7b7;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 .landing .nav-group :is(button:hover, a:hover, a.selected) { background: #ffffff0d; color: var(--text); }
+.landing .nav-group :is(a, button):active:not(:disabled) { transform: scale(0.98); }
 .landing .nav-group :is(img, svg) { width: 22px; height: 22px; flex-shrink: 0; }
 .landing .nav-toggle { position: absolute; left: calc(100% + 4px); top: calc(50% - 40px); width: 24px; height: 80px; border: 0; background: transparent; }
-.landing .nav-toggle::before, .landing .nav-toggle::after { content: ""; position: absolute; left: 9px; width: 2px; height: 15px; background: #9a9a9a; }
+.landing .nav-toggle::before, .landing .nav-toggle::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  width: 2px;
+  height: 15px;
+  background: #9a9a9a;
+  transition: transform var(--dur-hover) var(--ease-out), background-color var(--dur-hover) ease;
+}
 .landing .nav-toggle::before { bottom: 50%; transform-origin: center bottom; }
 .landing .nav-toggle::after { top: 50%; transform-origin: center top; }
-.landing .nav-toggle:hover::before { height: 9px; transform: rotate(35deg); }
-.landing .nav-toggle:hover::after { height: 9px; transform: rotate(-35deg); }
+@media (hover: hover) and (pointer: fine) {
+  .landing .nav-toggle:hover::before { transform: scaleY(0.6) rotate(35deg); background: var(--text); }
+  .landing .nav-toggle:hover::after { transform: scaleY(0.6) rotate(-35deg); background: var(--text); }
+}
 @media (min-width: 826px) {
   .landing.nav-compact .nav-head { justify-content: center; padding: 16px 8px 6px; }
   .landing.nav-compact .home-wordmark span, .landing.nav-compact .nav-group span { display: none; }
   .landing.nav-compact .nav-group p { height: 1px; margin: 10px 2px; padding: 0; background: #444; overflow: hidden; font-size: 0; }
   .landing.nav-compact .nav-group :is(button, a) { justify-content: center; padding: 0; }
-  .landing.nav-compact .nav-toggle:hover::before { transform: rotate(-35deg); }
-  .landing.nav-compact .nav-toggle:hover::after { transform: rotate(35deg); }
+}
+@media (min-width: 826px) and (hover: hover) and (pointer: fine) {
+  .landing.nav-compact .nav-toggle:hover::before { transform: scaleY(0.6) rotate(-35deg); }
+  .landing.nav-compact .nav-toggle:hover::after { transform: scaleY(0.6) rotate(35deg); }
 }
 
 .landing .home-content { grid-column: 2; width: min(1920px, calc(100% - 80px)); min-width: 0; margin: 0 auto; padding: 20px 0 60px; }
@@ -130,6 +162,7 @@ button { cursor: pointer; }
   background-position: center;
   background-size: cover;
   overflow: hidden;
+  animation: rise 320ms var(--ease-out) both;
 }
 .landing .brand-plate { position: absolute; top: 0; left: 5%; display: inline-flex; align-items: center; gap: 15px; padding: 15px 25px 15px 20px; background: #ffffff20; color: white; font-size: 1.2rem; }
 .landing .brand-plate img { width: 32px; height: 32px; }
@@ -147,12 +180,15 @@ button { cursor: pointer; }
   border: 2px dotted #444;
   border-radius: 25px;
   background: var(--drop-bg);
+  animation: rise 320ms var(--ease-out) 50ms both;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
 .landing .start-actions:has(.quick-projects) { min-height: 505px; }
 .landing .start-actions.dragging { --drop-bg: #162f39; border-color: var(--accent); }
-.landing .drop-pictures { margin: 15px 0 30px; padding: 0; border: 0; background: transparent; color: #c6c6c6; }
-.landing .drop-pictures svg { display: block; width: 128px; height: 128px; }
+.landing .drop-pictures { margin: 15px 0 30px; padding: 0; border: 0; background: transparent; color: #c6c6c6; transition: color var(--dur-hover) ease; }
+.landing .drop-pictures svg { display: block; width: 128px; height: 128px; transition: transform 200ms var(--ease-out); }
 .landing .drop-pictures:hover, .landing .dragging .drop-pictures { color: white; }
+.landing .start-actions.dragging .drop-pictures svg { transform: scale(1.04); }
 .landing .action {
   display: inline-flex;
   justify-content: center;
@@ -167,10 +203,12 @@ button { cursor: pointer; }
   font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease, opacity var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
+.landing .action:active:not(:disabled) { transform: scale(0.97); }
 .landing .action:not(:disabled):hover, .landing .preset-row button:hover { background: #444; }
 .landing .action.primary { background: var(--accent); color: #101820; font-weight: 600; }
-.landing .action.primary:not(:disabled):hover { background: #31baf0; }
+.landing .action.primary:not(:disabled):hover { background: var(--accent-hover); }
 .landing .open-image { height: 40px; width: min(90%, 280px); }
 .landing .open-image .ui-icon { width: 16px; height: 16px; }
 .landing .action-row { display: flex; justify-content: center; gap: 5px; }
@@ -189,13 +227,15 @@ button { cursor: pointer; }
   color: #b2b2b2;
   text-decoration: none;
   overflow: hidden;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
+.landing .quick-projects :is(a, button):active:not(:disabled) { transform: scale(0.95); }
 .landing .quick-projects button:hover, .landing .quick-projects a:hover { background: #444; color: white; }
 .landing .quick-projects .project-thumb, .landing .quick-projects .project-image { width: 100%; height: 100%; }
-.landing .quick-projects img { object-fit: cover; opacity: .8; }
+.landing .quick-projects img { object-fit: cover; opacity: .8; transition: opacity var(--dur-hover) ease; }
 .landing .quick-projects button:hover img { opacity: 1; }
 
-.landing .start-copy { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 60%; min-width: 0; padding: 20px; text-align: center; }
+.landing .start-copy { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 60%; min-width: 0; padding: 20px; text-align: center; animation: rise 320ms var(--ease-out) 100ms both; }
 .landing .start-copy h1 { margin: 10px 0 0; font-size: 2em; font-weight: 700; line-height: normal; }
 .landing .start-copy p { margin: 30px 0 0; padding: 0 5%; line-height: 18px; }
 .landing .home-feedback:empty, .landing .form-error:empty { display: none; }
@@ -212,12 +252,16 @@ button { cursor: pointer; }
 .landing .recent-project { position: relative; display: grid; justify-items: center; width: 180px; padding: 0; border: 0; background: transparent; color: #c3c3c3; }
 .landing .project-thumb { display: flex; justify-content: center; align-items: flex-end; width: 100%; min-width: 0; }
 .landing .project-image { position: relative; display: block; max-width: 100%; border-radius: 6px; background-image: repeating-conic-gradient(#383838 0 25%, #2a2a2a 0 50%); background-size: 12px 12px; overflow: hidden; }
-.landing .recent-project .project-image { width: var(--thumb-width); }
+.landing .recent-project .project-image { width: var(--thumb-width); transition: transform 200ms var(--ease-out); }
 .landing .project-image::before { content: ""; position: absolute; inset: 0; background: var(--thumb-fill); }
-.landing .project-image img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
-.landing .recent-project strong { width: 100%; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 22px; text-align: center; }
+.landing .project-image img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 200ms var(--ease-out); }
+.landing .recent-project strong { width: 100%; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 22px; text-align: center; transition: color var(--dur-hover) ease; }
 .landing .recent-project:hover strong { color: #fff; }
 .landing .recent-project small { color: var(--muted); font-size: 10px; line-height: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .landing .recent-project:hover .project-image { transform: translateY(-2px); }
+  .landing .recent-project:hover .project-image img { transform: scale(1.03); }
+}
 
 .landing .create-dialog {
   width: min(420px, calc(100vw - 32px));
@@ -228,10 +272,42 @@ button { cursor: pointer; }
   background: var(--panel);
   color: var(--text);
   box-shadow: 0 14px 60px #0008;
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity var(--dur-modal) var(--ease-out), transform var(--dur-modal) var(--ease-out), overlay var(--dur-modal) allow-discrete, display var(--dur-modal) allow-discrete;
 }
-.landing .create-dialog::backdrop { background: #000a; }
+.landing .create-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .landing .create-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+.landing .create-dialog::backdrop {
+  background: rgb(0 0 0 / 0%);
+  transition: background-color var(--dur-modal) var(--ease-out), overlay var(--dur-modal) allow-discrete, display var(--dur-modal) allow-discrete;
+}
+.landing .create-dialog[open]::backdrop { background: #000a; }
+@starting-style {
+  .landing .create-dialog[open]::backdrop { background: rgb(0 0 0 / 0%); }
+}
 .landing .dialog-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.landing .icon-button { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.landing .icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+.landing .icon-button:active:not(:disabled) { transform: scale(0.94); }
 .landing .icon-button:hover { background: var(--button); color: var(--text); }
 .landing .create-dialog label { display: grid; gap: 6px; font-size: 13px; }
 .landing .create-dialog input:is([type=text], [type=number]) {
@@ -246,7 +322,17 @@ button { cursor: pointer; }
 }
 .landing .dimension-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 9px; }
 .landing .preset-row, .landing .dialog-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.landing .preset-row button { min-height: 30px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--button); color: var(--text); font-size: 12px; }
+.landing .preset-row button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--button);
+  color: var(--text);
+  font-size: 12px;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+.landing .preset-row button:active:not(:disabled) { transform: scale(0.97); }
 .landing .create-dialog fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0; margin: 20px 0; border: 0; }
 .landing .create-dialog legend { padding: 0 0 8px; font-size: 13px; }
 .landing .create-dialog .choice { display: inline-flex; align-items: center; }
@@ -274,8 +360,28 @@ button { cursor: pointer; }
   .landing .mobile-head .home-wordmark img { width: 28px; height: 28px; }
   .landing .mobile-head .home-wordmark span { font-size: 22px; }
   .landing .home-nav { display: none; width: min(270px, calc(100% - 40px)); overflow-y: auto; }
-  .landing.nav-open .home-nav { display: block; }
-  .landing.nav-open .nav-scrim { position: fixed; z-index: 1; inset: 0; display: block; width: 100%; border: 0; background: #0008; }
+  .landing.nav-open .home-nav {
+    display: block;
+    transform: none;
+    transition: transform var(--dur-drawer) var(--ease-drawer);
+  }
+  @starting-style {
+    .landing.nav-open .home-nav { transform: translateX(-100%); }
+  }
+  .landing.nav-open .nav-scrim {
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: #0008;
+    opacity: 1;
+    transition: opacity var(--dur-drawer) var(--ease-out);
+  }
+  @starting-style {
+    .landing.nav-open .nav-scrim { opacity: 0; }
+  }
   .landing .home-nav .nav-close { position: absolute; top: 17px; right: 12px; display: inline-grid; }
   .landing .nav-toggle { display: none; }
   .landing .home-content { width: calc(100% - 30px); padding: 10px 0 38px; }
@@ -293,5 +399,50 @@ button { cursor: pointer; }
   .landing .recent { margin-top: 24px; }
   .landing .project-grid { gap: 20px; }
   .landing .recent-project { width: min(140px, calc((100% - 20px) / 2)); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .home-banner,
+  .landing .start-actions,
+  .landing .start-copy,
+  .ed-settings > header,
+  .ed-settings-body {
+    animation-name: fade;
+    animation-delay: 0ms;
+  }
+  .landing .create-dialog,
+  .landing .create-dialog[open],
+  .landing .shortcuts-dialog,
+  .landing .shortcuts-dialog[open],
+  .ed-export,
+  .ed-export[open],
+  .ed-popover,
+  .landing.nav-open .home-nav,
+  .ed-tool-name,
+  .editor .ed-tool[aria-pressed="true"]::after,
+  .landing .action:active,
+  .landing .icon-button:active,
+  .landing .preset-row button:active,
+  .landing .preset-card:active,
+  .landing .quick-projects :is(a, button):active,
+  .landing .nav-group :is(a, button):active,
+  .landing .recent-project:hover .project-image,
+  .landing .recent-project:hover .project-image img,
+  .landing .start-actions.dragging .drop-pictures svg,
+  .editor button:active {
+    transform: none !important;
+  }
+  .ed-canvas-message:not(.ed-error)::before,
+  .ed-export-loading .ed-export-image::after {
+    animation: none;
+  }
 }
 

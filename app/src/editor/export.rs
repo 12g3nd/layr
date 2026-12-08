@@ -268,7 +268,7 @@ pub(super) fn ExportDialog(
         <dialog class="ed-export" aria-labelledby="export-title" node_ref=dialog on:cancel=move|e:web_sys::Event|{e.prevent_default();on_close.run(());}>
             <h2 id="export-title">"Export image"</h2>
             <div class="ed-export-body">
-                <figure class="ed-export-preview">
+                <figure class="ed-export-preview" class:ed-export-loading=move||status.output.with(|v|v.is_none()) && status.error.with(|e|e.is_none())>
                     <div class="ed-export-image">{move||status.output.with(|v|v.as_ref().map(|file|view!{<img alt="Export preview" src=file.url.0.clone()/>}))}</div>
                     <figcaption>{move||status.output.with(|v|v.as_ref().map(|file| {
                         let bytes=file.blob.size();

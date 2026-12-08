@@ -30,6 +30,8 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease, opacity var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 .editor button:focus-visible,
 .editor select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -63,7 +65,7 @@
     border-radius: 0;
     background: rgb(0 0 0 / 10%);
 }
-.ed-home svg { width: 24px; height: 24px; opacity: .7; }
+.ed-home svg { width: 24px; height: 24px; opacity: .7; transition: opacity var(--dur-hover) ease; }
 .ed-rail::before {
     content: "";
     position: absolute;
@@ -91,25 +93,45 @@
 .ed-tool:first-child svg { margin-top: 3px; }
 .ed-tool-name {
     position: absolute;
-    top: 0;
-    left: 40px;
-    display: none;
-    padding: 0 15px 0 5px;
-    border-radius: 0 8px 8px 0;
-    background: var(--editor-panel);
+    top: 50%;
+    left: calc(100% + 8px);
+    translate: 0 -50%;
+    z-index: 20;
+    display: block;
+    padding: 5px 10px;
+    border-radius: var(--radius-s);
+    background: #111;
     color: var(--editor-type);
-    line-height: 44px;
-    text-transform: uppercase;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: .02em;
     white-space: nowrap;
     pointer-events: none;
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
-.ed-home .ed-tool-name { left: 100%; }
-.ed-home:hover { background-color: var(--accent); }
-.ed-home:hover .ed-tool-name,
+.ed-home .ed-tool-name { left: calc(100% + 8px); }
+.ed-home:hover { background: rgb(255 255 255 / 8%); }
+.ed-home:hover svg { opacity: 1; }
 .ed-home:focus-visible .ed-tool-name,
-.ed-tool:hover .ed-tool-name { display: block; }
-.ed-home:hover .ed-tool-name { background-color: var(--accent); }
-.editor .ed-tool:hover { background: rgb(255 255 255 / 5%); }
+.ed-tool:focus-visible .ed-tool-name {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0ms;
+}
+@media (hover: hover) and (pointer: fine) {
+    .ed-home:hover .ed-tool-name,
+    .ed-tool:hover .ed-tool-name {
+        opacity: 1;
+        transform: none;
+        transition-delay: 350ms;
+    }
+}
+.editor .ed-tool:hover { background: rgb(255 255 255 / 5%); color: var(--editor-type); }
+.editor .ed-tool:active:not(:disabled),
+.editor .ed-home:active:not(:disabled) { transform: scale(0.94); }
 
 .ed-surround { position: relative; min-width: 0; min-height: 0; background: #181818; }
 .ed-stage { position: absolute; inset: 0; overflow: hidden; outline: 0; cursor: grab; touch-action: none; user-select: none; }
@@ -205,8 +227,22 @@
     color: var(--editor-type);
     box-shadow: 0 4px 12px #0004;
 }
-.ed-popover { padding: 12px; }
-.ed-info { bottom: 22px; left: 6px; width: min(240px, calc(100% - 12px)); }
+.ed-popover {
+    padding: 12px;
+    box-shadow: var(--shadow-pop);
+}
+.ed-popover:not([hidden]) {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--dur-pop) var(--ease-out), transform var(--dur-pop) var(--ease-out);
+}
+@starting-style {
+    .ed-popover:not([hidden]) {
+        opacity: 0;
+        transform: scale(0.97) translateY(4px);
+    }
+}
+.ed-info { bottom: 22px; left: 6px; width: min(240px, calc(100% - 12px)); transform-origin: bottom left; }
 .ed-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ed-panel-title h1, .ed-panel-title h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 14px; }
 .editor .ed-panel-title button { flex: none; width: 28px; height: 28px; }
@@ -219,7 +255,28 @@
 .editor .ed-nav-choices button, .editor .ed-save-warning button { padding: 4px 8px; background: #3a3a3a; }
 .ed-nav-choices button[aria-pressed="true"] { box-shadow: inset 0 -1px var(--accent); }
 .ed-save-status { margin: 0; padding-top: 9px; border-top: 1px solid #444; overflow-wrap: anywhere; }
-.ed-canvas-message { top: 50%; left: 50%; width: max-content; max-width: 90%; padding: 10px 14px; transform: translate(-50%, -50%); }
+.ed-canvas-message {
+    top: 50%;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: 90%;
+    padding: 10px 14px;
+    transform: translate(-50%, -50%);
+}
+.ed-canvas-message:not(.ed-error)::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid rgb(255 255 255 / 20%);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .ed-save-warning { right: 8px; bottom: 22px; left: 8px; padding: 8px 12px; overflow-wrap: anywhere; }
 .editor .ed-save-warning button { margin-left: 8px; }
 
@@ -243,6 +300,7 @@
     border-radius: 4px;
     color: var(--editor-dim);
     font-weight: 700;
+    transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease;
 }
 .ed-percent select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .ed-percent:focus-within { outline: 2px solid var(--accent); }
@@ -256,6 +314,11 @@
 .editor .ed-download { gap: 5px; background: var(--accent); color: white; }
 .ed-download svg { width: 18px; height: 18px; }
 .editor .ed-download:not(:disabled):hover { filter: brightness(1.12); }
+.editor .ed-actions button:active:not(:disabled),
+.editor .ed-add-layer:active:not(:disabled),
+.editor .ed-strip-toggle:active:not(:disabled),
+.editor .ed-option:active:not(:disabled),
+.editor :is(.ed-layer-switches, .ed-layer-order) button:active:not(:disabled) { transform: scale(0.97); }
 .editor .ed-download:disabled { background: #3a3a3a; color: var(--editor-dim); }
 
 .ed-layer-grip {
@@ -273,6 +336,7 @@
     touch-action: none;
     user-select: none;
     cursor: grab;
+    transition: opacity var(--dur-hover) ease;
 }
 .ed-layer-grip:active { cursor: grabbing; }
 .ed-layer-grip svg { width: 16px; height: 16px; }
@@ -304,6 +368,7 @@
     display: grid;
     gap: 12px;
     scrollbar-width: thin;
+    transform-origin: top right;
 }
 .ed-layer-panel h2:focus { outline: none; }
 .ed-layer-panel .ed-field { display: grid; gap: 5px; font-size: 12px; color: var(--editor-dim); }
