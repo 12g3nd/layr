@@ -136,16 +136,104 @@ fn DrawPanel(ui: Tools) -> impl IntoView {
         ui.selected()
             .is_none_or(|l| l.locked || !l.visible || l.text.is_some() || l.element.is_some())
     };
+    let dab_style = move || {
+        let b = ui.brush.get();
+        let diameter = (6. + (b.size.clamp(1., 512.) / 512.).sqrt() * 58.).round();
+        let softness = b.softness.clamp(0., 1.);
+        let hard_stop = ((1. - softness) * 100.).round();
+        let alpha = f32::from(b.opacity) / 255.;
+        if b.erase {
+            format!(
+                "width:{diameter}px;height:{diameter}px;background:radial-gradient(circle,rgba(255,255,255,{:.3}) 0%,rgba(255,255,255,{:.3}) {hard_stop}%,rgba(255,255,255,0) 100%);border:1.5px dashed rgba(255,255,255,.75);",
+                alpha * 0.45,
+                alpha * 0.45
+            )
+        } else {
+            let [r, g, bl, _] = b.color;
+            format!(
+                "width:{diameter}px;height:{diameter}px;background:radial-gradient(circle,rgba({r},{g},{bl},{alpha:.3}) 0%,rgba({r},{g},{bl},{alpha:.3}) {hard_stop}%,rgba({r},{g},{bl},0) 100%);"
+            )
+        }
+    };
     view! {<div class="tool-segment">{[(false,"Brush"),(true,"Eraser")].into_iter().map(move|(erase,label)|view!{
         <button aria-pressed=move||(ui.brush.get().erase==erase).to_string() on:click=move|_|ui.brush.update(|b|b.erase=erase)>{label}</button>
     }).collect_view()}</div>
-    <Slider label="Brush size" value=Signal::derive(move||ui.brush.get().size) min=1. max=512. step=1. unit=" px" update=Callback::new(move|v|ui.brush.update(|b|b.size=v))/>
+    <div class="brush-preview" aria-label="Brush tip preview"><span class="brush-dab" style=dab_style></span></div>
     <label class="tool-color"><span>"Color"</span><input type="color" aria-label="Brush color" prop:value=move||hex(ui.brush.get().color)
         on:input=move|e|if let Some(c)=color(&event_target_value(&e)){ui.brush.update(|b|b.color=c)}/></label>
-    <Slider label="Brush opacity" value=Signal::derive(move||(ui.brush.get().opacity as f32*100./255.).round()) min=0. max=100. step=1. unit="%" update=Callback::new(move|v:f32|ui.brush.update(|b|b.opacity=(v*2.55).round() as u8))/>
+    <Slider label="Size" value=Signal::derive(move||ui.brush.get().size) min=1. max=512. step=1. unit=" px" update=Callback::new(move|v|ui.brush.update(|b|b.size=v))/>
+    <Slider label="Softness" value=Signal::derive(move||(ui.brush.get().softness*100.).round()) min=0. max=100. step=1. unit="%" update=Callback::new(move|v:f32|ui.brush.update(|b|b.softness=(v/100.).clamp(0.,1.)))/>
+    <Slider label="Opacity" value=Signal::derive(move||(ui.brush.get().opacity as f32*100./255.).round()) min=0. max=100. step=1. unit="%" update=Callback::new(move|v:f32|ui.brush.update(|b|b.opacity=(v*2.55).round() as u8))/>
     <Show when=cannot_paint><p class="tool-readout">"Choose a visible, unlocked raster layer or add a paint layer."</p></Show>
     <button disabled=move||ui.busy.get() on:click=move|_|ui.edit.run(LayerEdit::Add{name:"Paint".into(),color:[0;4]})>"Add paint layer"</button>}
 }
+
+struct TextPreset {
+    label: &'static str,
+    sample: &'static str,
+    font: &'static str,
+    css_font: &'static str,
+    size: f32,
+    align: TextAlign,
+    color: [u8; 4],
+}
+
+const TEXT_PRESETS: [TextPreset; 6] = [
+    TextPreset {
+        label: "Headline",
+        sample: "BOLD TITLE",
+        font: "DM Sans Black",
+        css_font: "900 14px/1.15 \"DM Sans\", sans-serif",
+        size: 72.,
+        align: TextAlign::Center,
+        color: [255, 255, 255, 255],
+    },
+    TextPreset {
+        label: "Editorial",
+        sample: "LAYR STUDIO",
+        font: "Fahkwang",
+        css_font: "600 13px/1.15 \"Fahkwang\", sans-serif",
+        size: 64.,
+        align: TextAlign::Center,
+        color: [245, 217, 144, 255],
+    },
+    TextPreset {
+        label: "Subtitle",
+        sample: "Clean subtitle",
+        font: "DM Sans Light",
+        css_font: "300 13px/1.2 \"DM Sans\", sans-serif",
+        size: 36.,
+        align: TextAlign::Center,
+        color: [216, 222, 228, 255],
+    },
+    TextPreset {
+        label: "Caption",
+        sample: "Photo caption",
+        font: "DM Sans",
+        css_font: "400 12px/1.2 \"DM Sans\", sans-serif",
+        size: 26.,
+        align: TextAlign::Left,
+        color: [240, 240, 240, 255],
+    },
+    TextPreset {
+        label: "Highlight",
+        sample: "NEW DROP",
+        font: "DM Sans Bold",
+        css_font: "700 14px/1.15 \"DM Sans\", sans-serif",
+        size: 56.,
+        align: TextAlign::Center,
+        color: [0, 168, 232, 255],
+    },
+    TextPreset {
+        label: "Minimal",
+        sample: "Edition 01",
+        font: "Fahkwang",
+        css_font: "600 12px/1.2 \"Fahkwang\", sans-serif",
+        size: 44.,
+        align: TextAlign::Left,
+        color: [232, 228, 220, 255],
+    },
+];
 
 #[component]
 fn TextPanel(ui: Tools) -> impl IntoView {
@@ -158,10 +246,38 @@ fn TextPanel(ui: Tools) -> impl IntoView {
     ui.new_text.set(true);ui.text.set(Tools::default_text());}>"New text"</button>
     <button disabled=move||ui.selected().is_none_or(|l|l.text.is_none()) aria-pressed=move||(!ui.new_text.get()).to_string()
         on:click=move|_|ui.reset_draft()>"Edit selected"</button></div>
+    <fieldset><legend>"Style presets"</legend><div class="text-presets">
+    {TEXT_PRESETS.iter().map(|preset| {
+        let style = format!("font:{};color:{}", preset.css_font, hex(preset.color));
+        view! {
+            <button type="button" class="text-preset"
+                aria-pressed=move || ui.text.with(|t| t.font == preset.font && t.color == preset.color).to_string()
+                on:click=move |_| ui.text.update(|t| {
+                    let keep_custom = !t.content.trim().is_empty()
+                        && !TEXT_PRESETS.iter().any(|p| p.sample == t.content);
+                    if !keep_custom {
+                        t.content = preset.sample.into();
+                    }
+                    t.font = preset.font.into();
+                    t.size = preset.size;
+                    t.align = preset.align;
+                    t.color = preset.color;
+                })>
+                <span class="text-preset-sample" style=style>{preset.sample}</span>
+                <span class="text-preset-label">{preset.label}</span>
+            </button>
+        }
+    }).collect_view()}
+    </div></fieldset>
     <label class="tool-field"><span>"Content"</span><textarea aria-label="Text content" rows="3" maxlength="8192" prop:value=move||ui.text.get().content
         on:input=move|e|ui.text.update(|t|t.content=event_target_value(&e))></textarea></label>
     <label class="tool-field"><span>"Typeface"</span><select aria-label="Typeface" prop:value=move||ui.text.get().font on:change=move|e|ui.text.update(|t|t.font=event_target_value(&e))>
-        <option value="DM Sans">"DM Sans"</option><option value="Fahkwang">"Fahkwang"</option></select></label>
+        <option value="DM Sans Light">"DM Sans Light"</option>
+        <option value="DM Sans">"DM Sans Regular"</option>
+        <option value="DM Sans Bold">"DM Sans Bold"</option>
+        <option value="DM Sans Black">"DM Sans Black"</option>
+        <option value="Fahkwang">"Fahkwang"</option>
+    </select></label>
     <NumberField label="Font size" value=Signal::derive(move||ui.text.get().size) min=1. max=512. update=Callback::new(move|v|ui.text.update(|t|t.size=v))/>
     <fieldset><legend>"Alignment"</legend><div class="tool-segment">
     {[(TextAlign::Left,"Left"),(TextAlign::Center,"Center"),(TextAlign::Right,"Right")].into_iter().map(move|(a,label)|view!{
@@ -169,7 +285,7 @@ fn TextPanel(ui: Tools) -> impl IntoView {
     </div></fieldset>
     <label class="tool-color"><span>"Fill"</span><input type="color" aria-label="Text color" prop:value=move||hex(ui.text.get().color)
         on:input=move|e|if let Some(c)=color(&event_target_value(&e)){ui.text.update(|t|t.color=c)}/></label>
-    <button class="tool-primary" disabled=move||blocked.get() on:click=move|_|ui.apply_text()>{move||if ui.new_text.get(){"Add text"}else{"Apply text"}}</button>}
+    <div class="tool-actions tool-actions-single"><button class="tool-primary" disabled=move||blocked.get() on:click=move|_|ui.apply_text()>{move||if ui.new_text.get(){"Add text"}else{"Apply text"}}</button></div>}
 }
 
 #[component]

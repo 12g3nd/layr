@@ -118,6 +118,8 @@ pub struct Brush {
     pub color: [u8; 4],
     pub opacity: u8,
     pub erase: bool,
+    #[serde(default)]
+    pub softness: f32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

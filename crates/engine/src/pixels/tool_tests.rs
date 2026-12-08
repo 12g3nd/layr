@@ -225,6 +225,7 @@ fn brush_crosses_tiles_once_and_eraser_reveals_underlying_layer() {
         color: [255, 0, 0, 255],
         opacity: 128,
         erase: false,
+        softness: 0.,
     };
     let coords = vec![[252.5, 1.5], [257.5, 1.5], [252.5, 1.5]];
     let empty = doc.rgba.clone();
@@ -259,6 +260,33 @@ fn brush_crosses_tiles_once_and_eraser_reveals_underlying_layer() {
     assert_eq!(doc.rgba, empty);
     doc.edit(LayerEdit::Undo).unwrap();
     assert_eq!(doc.rgba, painted);
+}
+
+#[test]
+fn soft_brush_feathers_edge_pixels() {
+    let mut doc = Document::open(spec(32, 32), None).unwrap();
+    let id = doc.selected;
+    doc.edit(LayerEdit::Stroke {
+        id,
+        brush: Brush {
+            size: 20.,
+            color: [255, 255, 255, 255],
+            opacity: 255,
+            erase: false,
+            softness: 0.8,
+        },
+        points: vec![[16.5, 16.5]],
+    })
+    .unwrap();
+    let pixels = doc.layer_pixels(id, true).unwrap();
+    let alpha_at = |x: usize, y: usize| pixels[(y * 32 + x) * 4 + 3];
+    let center = alpha_at(16, 16);
+    let mid = alpha_at(23, 16);
+    assert_eq!(center, 255);
+    assert!(
+        mid > 0 && mid < center,
+        "expected feathered edge, got {mid}"
+    );
 }
 
 #[test]

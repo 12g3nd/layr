@@ -12,12 +12,15 @@ pub(super) async fn rasterize(spec: &TextSpec) -> Result<Blob, String> {
     if spec.content.len() > 8192 || !(1.0..=512.0).contains(&spec.size) {
         return Err("Use up to 8192 bytes of text and a font size from 1 to 512 px.".into());
     }
-    let weight = match spec.font.as_str() {
-        "Fahkwang" => 600,
-        "DM Sans" => 400,
+    let (family, weight) = match spec.font.as_str() {
+        "DM Sans" => ("DM Sans", 400),
+        "DM Sans Light" => ("DM Sans", 300),
+        "DM Sans Bold" => ("DM Sans", 700),
+        "DM Sans Black" => ("DM Sans", 900),
+        "Fahkwang" => ("Fahkwang", 600),
         _ => return Err("Choose a bundled typeface.".into()),
     };
-    let font = format!("{weight} {}px \"{}\"", spec.size, spec.font);
+    let font = format!("{weight} {}px \"{family}\"", spec.size);
     let fonts = JsFuture::from(document().fonts().load_with_text(&font, &spec.content))
         .await
         .map_err(|_| "The bundled typeface could not be loaded.")?;

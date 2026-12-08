@@ -101,10 +101,11 @@ impl Tools {
             new_text: RwSignal::new(true),
             advanced: advanced::Advanced::new(),
             brush: RwSignal::new(Brush {
-                size: 18.,
+                size: 28.,
                 color: [247, 188, 76, 255],
                 opacity: 255,
                 erase: false,
+                softness: 0.2,
             }),
             aspect: RwSignal::new(0.),
             gesture: StoredValue::new_local(None),

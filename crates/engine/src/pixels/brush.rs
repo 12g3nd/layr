@@ -15,7 +15,8 @@ impl Document {
         if layer.state.text.is_some() || layer.state.element.is_some() {
             return Err("Add an empty paint layer to draw over editable text or elements.".into());
         }
-        let coverage = brush_coverage(layer, self.crop, brush.size, 0., points)?;
+        let feather = (brush.size * 0.5 * brush.softness.clamp(0., 1.)).min(1024.);
+        let coverage = brush_coverage(layer, self.crop, brush.size, feather, points)?;
         let tiles =
             self.raster_changes(layer, coverage, brush.opacity, |_, mut original, alpha| {
                 if brush.erase {
