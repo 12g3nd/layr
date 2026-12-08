@@ -227,12 +227,30 @@ button { cursor: pointer; }
   position: relative;
   min-height: 150px;
   border-radius: 25px;
-  background-color: #0a0912;
-  background-image: url("./media/layr-folds.svg");
-  background-position: center;
-  background-size: cover;
+  background-color: #0e131a;
+  border: 1px solid rgb(255 255 255 / 8%);
   overflow: hidden;
   animation: rise 320ms var(--ease-out) both;
+}
+.landing .home-banner::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  background: url("./media/banner-landscape.jpg") center 42% / cover no-repeat;
+  animation: banner-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.landing .home-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(10 14 22 / 14%) 0%, transparent 45%, rgb(10 14 22 / 34%) 100%);
+  pointer-events: none;
+}
+@keyframes banner-drift {
+  0% { transform: scale(1.02) translate3d(-1.5%, -3%, 0); }
+  50% { transform: scale(1.08) translate3d(0.5%, 2%, 0); }
+  100% { transform: scale(1.12) translate3d(1.8%, -1.5%, 0); }
 }
 .landing .brand-plate {
   position: absolute;
@@ -676,8 +694,10 @@ button { cursor: pointer; }
     transform: none !important;
   }
   .ed-canvas-message:not(.ed-error)::before,
-  .ed-export-loading .ed-export-image::after {
+  .ed-export-loading .ed-export-image::after,
+  .landing .home-banner::before {
     animation: none;
+    transform: none;
   }
 }
 
