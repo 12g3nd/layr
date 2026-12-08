@@ -362,7 +362,9 @@ fn Library(
             on:dragleave=move|_|dragging.set(false)
             on:drop=move|e|{e.prevent_default();e.stop_propagation();dragging.set(false);if let Some(files)=e.data_transfer().and_then(|d|d.files()){import(files)}}
             on:click=move|_|{if let Some(input)=input.get(){input.click()}}>
-            <strong>"Import artwork"</strong><span>"Drop SVG, PNG, JPEG or WebP"</span>
+            <strong>"Import artwork"</strong>
+            <span>"Drop SVG, PNG, JPEG or WebP"</span>
+            <span class="el-choose-pill">"Choose files"</span>
         </button>
         <input node_ref=input class="ed-file-input" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple aria-label="Import artwork files"
             on:change=move|_|{if let Some(input)=input.get(){if let Some(files)=input.files(){import(files)}input.set_value("")}}/>

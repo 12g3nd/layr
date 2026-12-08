@@ -295,7 +295,7 @@ button { cursor: pointer; }
 .landing .open-image .ui-icon { width: 16px; height: 16px; }
 .landing .action-row { display: flex; justify-content: center; gap: 5px; }
 .landing .action-row .action { min-height: 28px; padding: 4px 8px; border-radius: 4px; background: #ffffff0d; font-size: 14px; }
-.landing .quick-projects { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 280px; margin-top: auto; }
+.landing .quick-projects { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 280px; margin-top: 8px; }
 .landing .quick-projects :is(a, button) {
   display: grid;
   place-items: center;
@@ -317,9 +317,21 @@ button { cursor: pointer; }
 .landing .quick-projects img { object-fit: cover; opacity: .8; transition: opacity var(--dur-hover) ease; }
 .landing .quick-projects button:hover img { opacity: 1; }
 
-.landing .start-copy { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 60%; min-width: 0; padding: 20px; text-align: center; animation: rise 320ms var(--ease-out) 100ms both; }
-.landing .start-copy h1 { margin: 10px 0 0; font-size: 2em; font-weight: 700; line-height: 1.2; }
-.landing .start-copy > p { margin: 16px 0 0; max-width: 480px; color: #c8c8c8; line-height: 1.5; }
+.landing .start-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 60%;
+  max-width: 500px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 20px 12px;
+  text-align: left;
+  animation: rise 320ms var(--ease-out) 100ms both;
+}
+.landing .start-copy h1 { margin: 0; font-size: 2em; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.landing .start-copy > p { margin: 14px 0 0; max-width: 460px; color: #c8c8c8; line-height: 1.5; text-wrap: pretty; }
 .landing .capabilities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -349,9 +361,9 @@ button { cursor: pointer; }
 .landing .kbd-hints {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin: 18px 0 0;
   color: var(--muted);
   font-size: 12px;
@@ -435,17 +447,20 @@ button { cursor: pointer; }
 .landing .icon-button:active:not(:disabled) { transform: scale(0.94); }
 .landing .icon-button:hover { background: var(--button); color: var(--text); }
 .landing .create-dialog label { display: grid; gap: 6px; font-size: 13px; }
-.landing .create-dialog input:is([type=text], [type=number]) {
+.landing .create-dialog input:is([type=text], [type=number]),
+.landing .create-dialog select {
   width: 100%;
   min-width: 0;
-  height: 38px;
+  height: 36px;
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--button);
   color: var(--text);
 }
-.landing .dimension-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 9px; }
+.landing .create-dialog input:disabled { opacity: .45; cursor: not-allowed; }
+.landing .unit-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.landing .dimension-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 6px; }
 .landing .preset-row, .landing .dialog-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .landing .preset-row button {
   min-height: 30px;
@@ -458,11 +473,61 @@ button { cursor: pointer; }
   transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 .landing .preset-row button:active:not(:disabled) { transform: scale(0.97); }
-.landing .create-dialog fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0; margin: 20px 0; border: 0; }
+.landing .create-dialog fieldset.bg-fieldset { display: grid; gap: 10px; padding: 0; margin: 14px 0 0; border: 0; }
 .landing .create-dialog legend { padding: 0 0 8px; font-size: 13px; }
-.landing .create-dialog .choice { display: inline-flex; align-items: center; }
+.landing .bg-choices { display: flex; align-items: center; gap: 16px; min-height: 22px; }
+.landing .create-dialog .choice { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .landing .choice input { accent-color: var(--accent); margin: 0; }
-.landing .color-input { width: 36px; height: 28px; }
+.landing .bg-color-bar {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #222;
+  transition: opacity var(--dur-hover) ease;
+}
+.landing .bg-color-bar.is-inactive { opacity: .35; }
+.landing .bg-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.landing .bg-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 22%);
+  border-radius: 6px;
+  background: var(--swatch);
+  transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+.landing .bg-swatch:not(:disabled):hover { border-color: #fff; }
+.landing .bg-swatch:not(:disabled):active { transform: scale(0.92); }
+.landing .bg-swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px #222, 0 0 0 4px var(--accent); }
+.landing .bg-custom-color { display: flex; align-items: center; gap: 8px; }
+.landing .color-swatch-picker {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 30px;
+  flex: none;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: var(--picked, #ffffff);
+  cursor: pointer;
+  overflow: hidden;
+}
+.landing .color-input {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+}
+.landing .create-dialog .hex-input {
+  height: 30px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+}
 .landing .dialog-buttons { justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }
 
 .landing .home-nav .nav-close { display: none; }

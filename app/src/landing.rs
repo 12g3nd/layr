@@ -153,7 +153,7 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                         <Icon kind="shield"/>
                         <div>
                             <strong>"Saved on this device"</strong>
-                            <span>"Clearing site data removes projects."</span>
+                            <span>"Clearing browser cache or site data removes projects."</span>
                         </div>
                     </div>
                     <button class="nav-shortcuts" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"
@@ -173,7 +173,7 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                     }><Icon kind="close"/></button>
             </nav>
             <main class="home-content">
-                <div class="home-banner"><div class="brand-plate"><img src="layr.svg" alt=""/><span class="plate-title">"Photo Editor"</span></div></div>
+                <div class="home-banner"></div>
                 <section class="start-layout" aria-labelledby="start-heading">
                     <div class="start-actions" class:dragging=move || { drag_depth.get() > 0 }>
                         <button class="drop-pictures" title="Drop an image or click to open" aria-label="Choose an image file"
@@ -216,7 +216,7 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                             <li><Icon kind="shield"/><div><strong>"Private by design"</strong><span>"Projects stay in this browser."</span></div></li>
                             <li><Icon kind="offline"/><div><strong>"Works offline"</strong><span>"Export PNG, JPEG or WebP anytime."</span></div></li>
                         </ul>
-                        <p class="kbd-hints">"Drop a file anywhere · "<kbd>"Ctrl"</kbd>"+"<kbd>"V"</kbd>" to paste"</p>
+                        <p class="kbd-hints">"Drop a file anywhere or press "<kbd>"Ctrl"</kbd>"+"<kbd>"V"</kbd>" to paste"</p>
                     </div>
                 </section>
                 <div class="home-feedback" role="status" aria-live="polite">{move || if state.busy.get() { "Opening image…".to_string() } else { state.error.get() }}</div>
@@ -294,14 +294,98 @@ fn color_value(value: &str) -> Option<[u8; 4]> {
     ])
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SizeUnit {
+    Px,
+    In,
+    Cm,
+    Mm,
+}
+
+impl SizeUnit {
+    fn from_str(value: &str) -> Self {
+        match value {
+            "in" => Self::In,
+            "cm" => Self::Cm,
+            "mm" => Self::Mm,
+            _ => Self::Px,
+        }
+    }
+    fn code(self) -> &'static str {
+        match self {
+            Self::Px => "px",
+            Self::In => "in",
+            Self::Cm => "cm",
+            Self::Mm => "mm",
+        }
+    }
+    fn to_px(self, value: f64, dpi: f64) -> Option<u32> {
+        if !value.is_finite() || value <= 0.0 || !dpi.is_finite() || dpi <= 0.0 {
+            return None;
+        }
+        let px = match self {
+            Self::Px => value,
+            Self::In => value * dpi,
+            Self::Cm => value * dpi / 2.54,
+            Self::Mm => value * dpi / 25.4,
+        };
+        let rounded = px.round();
+        if (1.0..=8192.0).contains(&rounded) {
+            Some(rounded as u32)
+        } else {
+            None
+        }
+    }
+    fn format_from_px(self, px: u32, dpi: f64) -> String {
+        match self {
+            Self::Px => px.to_string(),
+            Self::In => format_decimal(f64::from(px) / dpi),
+            Self::Cm => format_decimal(f64::from(px) * 2.54 / dpi),
+            Self::Mm => format_decimal(f64::from(px) * 25.4 / dpi),
+        }
+    }
+}
+
+fn format_decimal(v: f64) -> String {
+    let s = format!("{v:.2}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+const BG_SWATCHES: [(&str, &str); 8] = [
+    ("#ffffff", "White"),
+    ("#000000", "Black"),
+    ("#181818", "Charcoal"),
+    ("#00a8e8", "Cyan"),
+    ("#e8ba61", "Gold"),
+    ("#ef4444", "Red"),
+    ("#22c55e", "Green"),
+    ("#6366f1", "Indigo"),
+];
+
 #[component]
 fn CreateDialog(dialog: NodeRef<html::Dialog>, state: Workspace) -> impl IntoView {
     let name = RwSignal::new("Untitled".to_string());
+    let unit = RwSignal::new(SizeUnit::Px);
+    let dpi = RwSignal::new("300".to_string());
     let width = RwSignal::new("1920".to_string());
     let height = RwSignal::new("1080".to_string());
     let transparent = RwSignal::new(true);
     let color = RwSignal::new("#ffffff".to_string());
     let error = RwSignal::new(String::new());
+    let dpi_value = move || {
+        dpi.get()
+            .parse::<f64>()
+            .ok()
+            .filter(|v| *v >= 1.0 && *v <= 1200.0)
+            .unwrap_or(300.0)
+    };
+    let resolved_px = move || {
+        let u = unit.get();
+        let d = dpi_value();
+        let w = width.get().parse::<f64>().ok().and_then(|v| u.to_px(v, d));
+        let h = height.get().parse::<f64>().ok().and_then(|v| u.to_px(v, d));
+        w.zip(h)
+    };
     let close = move || {
         if let Some(dialog) = dialog.get() {
             dialog.close();
@@ -310,18 +394,32 @@ fn CreateDialog(dialog: NodeRef<html::Dialog>, state: Workspace) -> impl IntoVie
     let submit = move |event: web_sys::SubmitEvent| {
         event.prevent_default();
         let result = (|| {
-            let w: u32 = width
+            let u = unit.get_untracked();
+            let d = dpi
+                .get_untracked()
+                .parse::<f64>()
+                .ok()
+                .filter(|v| *v >= 1.0 && *v <= 1200.0)
+                .ok_or("Enter a DPI between 1 and 1200.")?;
+            let w_val: f64 = width
                 .get_untracked()
                 .parse()
                 .map_err(|_| "Enter a valid width.")?;
-            let h: u32 = height
+            let h_val: f64 = height
                 .get_untracked()
                 .parse()
                 .map_err(|_| "Enter a valid height.")?;
+            let w = u
+                .to_px(w_val, d)
+                .ok_or("Width must be between 1 and 8192 px.")?;
+            let h = u
+                .to_px(h_val, d)
+                .ok_or("Height must be between 1 and 8192 px.")?;
             let background = if transparent.get_untracked() {
                 [0; 4]
             } else {
-                color_value(&color.get_untracked()).ok_or("Choose a background color.")?
+                color_value(&color.get_untracked())
+                    .ok_or("Enter a valid 6-digit hex color (e.g. #ffffff).")?
             };
             Project::blank(&name.get_untracked(), w, h, background)
         })();
@@ -355,8 +453,13 @@ fn CreateDialog(dialog: NodeRef<html::Dialog>, state: Workspace) -> impl IntoVie
                     let dims = format!("{w} × {h}");
                     view! {
                         <button type="button" class="preset-card"
-                            aria-pressed=move || (width.get() == w.to_string() && height.get() == h.to_string()).to_string()
-                            on:click=move |_| { width.set(w.to_string()); height.set(h.to_string()); }>
+                            aria-pressed=move || (resolved_px() == Some((w, h))).to_string()
+                            on:click=move |_| {
+                                let u = unit.get_untracked();
+                                let d = dpi.get_untracked().parse::<f64>().ok().filter(|v| *v >= 1.0 && *v <= 1200.0).unwrap_or(300.0);
+                                width.set(u.format_from_px(w, d));
+                                height.set(u.format_from_px(h, d));
+                            }>
                             <span class="preset-glyph-box"><span class="preset-glyph" style=glyph_style></span></span>
                             <strong>{label}</strong>
                             <span>{dims}</span>
@@ -366,12 +469,66 @@ fn CreateDialog(dialog: NodeRef<html::Dialog>, state: Workspace) -> impl IntoVie
             </div>
             <div class="create-fields">
                 <label>"Name"<input type="text" required maxlength="100" prop:value=move || name.get() on:input=move |e| name.set(event_target_value(&e)) /></label>
-                <div class="dimension-inputs"><label>"Width (px)"<input type="number" required min="1" max="8192" prop:value=move || width.get() on:input=move |e| width.set(event_target_value(&e)) /></label>
-                    <label>"Height (px)"<input type="number" required min="1" max="8192" prop:value=move || height.get() on:input=move |e| height.set(event_target_value(&e)) /></label></div>
-                <p class="dim-hint">"Max 8192 × 8192 px"</p>
-                <fieldset><legend>"Background"</legend><label class="choice"><input type="radio" name="bg" prop:checked=move || transparent.get() on:change=move |_| transparent.set(true)/>"Transparent"</label>
-                    <label class="choice"><input type="radio" name="bg" prop:checked=move || !transparent.get() on:change=move |_| transparent.set(false)/>"Solid color"</label>
-                    <Show when=move || !transparent.get()><input class="color-input" type="color" aria-label="Canvas background color" prop:value=move || color.get() on:input=move |e| color.set(event_target_value(&e))/></Show>
+                <div class="unit-row">
+                    <label>"Units"<select aria-label="Size units" prop:value=move || unit.get().code() on:change=move |e| {
+                        let next = SizeUnit::from_str(&event_target_value(&e));
+                        let prev = unit.get_untracked();
+                        let d = dpi.get_untracked().parse::<f64>().ok().filter(|v| *v >= 1.0 && *v <= 1200.0).unwrap_or(300.0);
+                        if let Some(w_px) = width.get_untracked().parse::<f64>().ok().and_then(|v| prev.to_px(v, d)) {
+                            width.set(next.format_from_px(w_px, d));
+                        }
+                        if let Some(h_px) = height.get_untracked().parse::<f64>().ok().and_then(|v| prev.to_px(v, d)) {
+                            height.set(next.format_from_px(h_px, d));
+                        }
+                        unit.set(next);
+                    }>
+                        <option value="px">"Pixels (px)"</option>
+                        <option value="in">"Inches (in)"</option>
+                        <option value="cm">"Centimeters (cm)"</option>
+                        <option value="mm">"Millimeters (mm)"</option>
+                    </select></label>
+                    <label>"DPI"<input type="number" min="1" max="1200" step="1" disabled=move || unit.get() == SizeUnit::Px
+                        prop:value=move || dpi.get() on:input=move |e| dpi.set(event_target_value(&e)) /></label>
+                </div>
+                <div class="dimension-inputs">
+                    <label>{move || format!("Width ({})", unit.get().code())}<input type="number" required min="0.01" max="8192" step=move || if unit.get() == SizeUnit::Px { "1" } else { "any" }
+                        prop:value=move || width.get() on:input=move |e| width.set(event_target_value(&e)) /></label>
+                    <label>{move || format!("Height ({})", unit.get().code())}<input type="number" required min="0.01" max="8192" step=move || if unit.get() == SizeUnit::Px { "1" } else { "any" }
+                        prop:value=move || height.get() on:input=move |e| height.set(event_target_value(&e)) /></label>
+                </div>
+                <p class="dim-hint">{move || match resolved_px() {
+                    Some((w, h)) if unit.get() != SizeUnit::Px => format!("{w} × {h} px (max 8192 × 8192 px)"),
+                    _ => "Max 8192 × 8192 px".to_string(),
+                }}</p>
+                <fieldset class="bg-fieldset">
+                    <legend>"Background"</legend>
+                    <div class="bg-choices">
+                        <label class="choice"><input type="radio" name="bg" prop:checked=move || transparent.get() on:change=move |_| transparent.set(true)/>"Transparent"</label>
+                        <label class="choice"><input type="radio" name="bg" prop:checked=move || !transparent.get() on:change=move |_| transparent.set(false)/>"Solid color"</label>
+                    </div>
+                    <div class="bg-color-bar" class:is-inactive=move || transparent.get()>
+                        <div class="bg-swatches" role="group" aria-label="Background color presets">
+                            {BG_SWATCHES.into_iter().map(|(hex_code, label)| view! {
+                                <button type="button" class="bg-swatch" title=label aria-label=label
+                                    disabled=move || transparent.get()
+                                    aria-pressed=move || (!transparent.get() && color.get().eq_ignore_ascii_case(hex_code)).to_string()
+                                    style=format!("--swatch:{hex_code}")
+                                    on:click=move |_| { transparent.set(false); color.set(hex_code.to_string()); }>
+                                </button>
+                            }).collect_view()}
+                        </div>
+                        <div class="bg-custom-color">
+                            <label class="color-swatch-picker" title="Pick custom color" style=move || format!("--picked:{}", color.get())>
+                                <input class="color-input" type="color" aria-label="Custom background color" disabled=move || transparent.get()
+                                    prop:value=move || if color_value(&color.get()).is_some() { color.get() } else { "#ffffff".to_string() }
+                                    on:input=move |e| { transparent.set(false); color.set(event_target_value(&e)); }
+                                    on:change=move |e| { transparent.set(false); color.set(event_target_value(&e)); }/>
+                            </label>
+                            <input class="hex-input" type="text" maxlength="7" aria-label="Hex color code" placeholder="#ffffff" disabled=move || transparent.get()
+                                prop:value=move || color.get()
+                                on:input=move |e| { transparent.set(false); color.set(event_target_value(&e)); }/>
+                        </div>
+                    </div>
                 </fieldset>
                 <p class="form-error" role="alert">{move || error.get()}</p>
             </div>
