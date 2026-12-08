@@ -55,11 +55,13 @@ fn package(stage: &Path) -> Result<(), Box<dyn std::error::Error>> {
     digest.update(WORKER);
     digest.update(&manifest);
     let version = format!("{:x}", digest.finalize());
+    let shell = serde_json::to_string(&fs::read_to_string(&index)?)?;
     fs::write(
         stage.join("sw.js"),
         WORKER
             .replace("__VERSION__", &version)
-            .replace("__MANIFEST__", &manifest),
+            .replace("__MANIFEST__", &manifest)
+            .replace("__SHELL_HTML__", &shell),
     )?;
     let launcher = stage.join(if cfg!(windows) {
         "Open Layr.exe"

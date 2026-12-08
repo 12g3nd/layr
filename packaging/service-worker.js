@@ -1,6 +1,7 @@
-// Release packaging replaces these two values after Trunk finalizes every asset.
+// Release packaging supplies the original shell and the digests of the finished assets.
 const version = "__VERSION__";
 const assets = __MANIFEST__;
+const shell = __SHELL_HTML__;
 const scope = self.registration.scope;
 const prefix = "layr-shell:" + scope + ":";
 const cacheName = prefix + version;
@@ -14,8 +15,18 @@ self.addEventListener("install", event => {
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName);
         try {
-            await cache.addAll(Array.from(files, ([url, integrity]) =>
-                new Request(url, { integrity, cache: "reload", credentials: "same-origin" })));
+            // Hosts can add metadata to an HTML response after the build. Use the
+            // exact shell paired with this worker for offline navigation.
+            const bytes = new TextEncoder().encode(shell);
+            const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+            if ("sha256-" + btoa(String.fromCharCode(...digest)) !== files.get(index)) {
+                throw new Error("The offline HTML did not match the release manifest.");
+            }
+            const requests = Array.from(files)
+                .filter(([url]) => url !== index)
+                .map(([url, integrity]) => new Request(url, { integrity, cache: "reload", credentials: "same-origin" }));
+            await cache.addAll(requests);
+            await cache.put(index, new Response(bytes, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
         } catch (error) {
             await caches.delete(cacheName);
             throw error;
