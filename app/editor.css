@@ -362,8 +362,8 @@
 .ed-layer-flags svg { width: 18px; height: 18px; padding: 2px; }
 .ed-layer-panel {
     top: 8px;
-    right: calc(100% + 10px);
-    width: min(224px, calc(100vw - var(--rail-width) - var(--strip-width) - 18px));
+    right: calc(100% + 26px);
+    width: min(224px, calc(100vw - var(--rail-width) - var(--strip-width) - 34px));
     max-height: calc(100% - 16px);
     overflow-y: auto;
     display: grid;

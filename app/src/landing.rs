@@ -14,6 +14,11 @@ fn Icon(kind: &'static str) -> impl IntoView {
         "paste" => "M8 5H5v16h14V5h-3M9 3h6v4H9zM8 11h8m-8 4h6",
         "menu" => "M3 5h18M3 12h18M3 19h18",
         "history" => "M3 5v5h5M3.6 10a8.5 8.5 0 1 1 .7 6.5M12 7v5l3.2 2",
+        "layers" => "M12 3 3 8l9 5 9-5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5",
+        "sliders" => "M4 6h5m4 0h7M9 4v4M4 12h11m4 0h1M15 10v4M4 18h7m4 0h5M11 16v4",
+        "shield" => "M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z",
+        "offline" => "M12 4v10m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2",
+        "keyboard" => "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10",
         _ => "M6 6l12 12M6 18 18 6",
     };
     view! { <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path /></svg> }
@@ -44,6 +49,7 @@ fn Wordmark() -> impl IntoView {
 pub(super) fn Landing(state: Workspace) -> impl IntoView {
     let file = NodeRef::<html::Input>::new();
     let dialog = NodeRef::<html::Dialog>::new();
+    let shortcuts_dialog = NodeRef::<html::Dialog>::new();
     let drag_depth = RwSignal::new(0u32);
     let collapsed = RwSignal::new(false);
     let mobile_menu = RwSignal::new(false);
@@ -68,8 +74,15 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
             let _ = dialog.show_modal();
         }
     };
+    let show_shortcuts = move || {
+        if let Some(dialog) = shortcuts_dialog.get() {
+            let _ = dialog.show_modal();
+        }
+    };
     let listener = window_event_listener(leptos::ev::paste, move |event| {
-        if dialog.get_untracked().is_some_and(|d| d.open()) {
+        if dialog.get_untracked().is_some_and(|d| d.open())
+            || shortcuts_dialog.get_untracked().is_some_and(|d| d.open())
+        {
             return;
         }
         if let Some(data) = event.clipboard_data() {
@@ -135,6 +148,19 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                     <button title="Paste image" aria-label="Paste image" disabled=move || state.busy.get()
                         on:click=move |_| { close_menu(); state.paste(); }><Icon kind="paste"/><span>"Paste image"</span></button>
                 </div>
+                <div class="nav-footer">
+                    <div class="device-note">
+                        <Icon kind="shield"/>
+                        <div>
+                            <strong>"Saved on this device"</strong>
+                            <span>"Clearing site data removes projects."</span>
+                        </div>
+                    </div>
+                    <button class="nav-shortcuts" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"
+                        on:click=move |_| { close_menu(); show_shortcuts(); }>
+                        <Icon kind="keyboard"/><span>"Keyboard shortcuts"</span><kbd>"?"</kbd>
+                    </button>
+                </div>
                 <button class="nav-toggle" aria-label=move || if collapsed.get() {"Expand navigation"} else {"Collapse navigation"}
                     title=move || if collapsed.get() {"Expand navigation"} else {"Collapse navigation"}
                     on:click=move |_| collapsed.update(|v| *v = !*v)></button>
@@ -147,7 +173,7 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                     }><Icon kind="close"/></button>
             </nav>
             <main class="home-content">
-                <div class="home-banner"><div class="brand-plate"><Wordmark/></div></div>
+                <div class="home-banner"><div class="brand-plate"><img src="layr.svg" alt=""/><span class="plate-title">"Photo Editor"</span></div></div>
                 <section class="start-layout" aria-labelledby="start-heading">
                     <div class="start-actions" class:dragging=move || { drag_depth.get() > 0 }>
                         <button class="drop-pictures" title="Drop an image or click to open" aria-label="Choose an image file"
@@ -184,6 +210,13 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                     <div class="start-copy">
                         <h1 id="start-heading">"Photo Editor for Quick and Professional Edits"</h1>
                         <p>"Start editing in Layr by opening a photo, dragging and dropping a file, or pasting an image from the clipboard (Ctrl+V)."</p>
+                        <ul class="capabilities">
+                            <li><Icon kind="layers"/><div><strong>"Layers & masks"</strong><span>"Stack, reorder and mask every edit."</span></div></li>
+                            <li><Icon kind="sliders"/><div><strong>"Adjust & retouch"</strong><span>"Filters, clone, heal and liquify."</span></div></li>
+                            <li><Icon kind="shield"/><div><strong>"Private by design"</strong><span>"Projects stay in this browser."</span></div></li>
+                            <li><Icon kind="offline"/><div><strong>"Works offline"</strong><span>"Export PNG, JPEG or WebP anytime."</span></div></li>
+                        </ul>
+                        <p class="kbd-hints">"Drop a file anywhere · "<kbd>"Ctrl"</kbd>"+"<kbd>"V"</kbd>" to paste"</p>
                     </div>
                 </section>
                 <div class="home-feedback" role="status" aria-live="polite">{move || if state.busy.get() { "Opening image…".to_string() } else { state.error.get() }}</div>
@@ -205,6 +238,7 @@ pub(super) fn Landing(state: Workspace) -> impl IntoView {
                 </section>
             </main>
             <CreateDialog dialog=dialog state=state />
+            <ShortcutsDialog dialog=shortcuts_dialog />
         </div>
     }
 }
@@ -302,16 +336,91 @@ fn CreateDialog(dialog: NodeRef<html::Dialog>, state: Workspace) -> impl IntoVie
     view! { <dialog class="create-dialog" node_ref=dialog aria-labelledby="create-heading" on:close=move |_| error.set(String::new())>
     <form on:submit=submit><div class="dialog-title"><h2 id="create-heading">"Create canvas"</h2>
         <button type="button" class="icon-button" aria-label="Close dialog" on:click=move |_| close()><Icon kind="close"/></button></div>
-        <label>"Name"<input type="text" required maxlength="100" prop:value=move || name.get() on:input=move |e| name.set(event_target_value(&e)) /></label>
-        <div class="dimension-inputs"><label>"Width (px)"<input type="number" required min="1" max="8192" prop:value=move || width.get() on:input=move |e| width.set(event_target_value(&e)) /></label>
-            <label>"Height (px)"<input type="number" required min="1" max="8192" prop:value=move || height.get() on:input=move |e| height.set(event_target_value(&e)) /></label></div>
-        <div class="preset-row">{[("Square",1080,1080),("Landscape",1920,1080),("Portrait",1080,1920)].into_iter().map(|(label,w,h)| view! {
-            <button type="button" on:click=move |_| {width.set(w.to_string()); height.set(h.to_string());}>{label}</button>
-        }).collect_view()}</div>
-        <fieldset><legend>"Background"</legend><label class="choice"><input type="radio" name="bg" prop:checked=move || transparent.get() on:change=move |_| transparent.set(true)/>"Transparent"</label>
-            <label class="choice"><input type="radio" name="bg" prop:checked=move || !transparent.get() on:change=move |_| transparent.set(false)/>"Solid color"</label>
-            <Show when=move || !transparent.get()><input class="color-input" type="color" aria-label="Canvas background color" prop:value=move || color.get() on:input=move |e| color.set(event_target_value(&e))/></Show>
-        </fieldset><p class="form-error" role="alert">{move || error.get()}</p>
+        <div class="create-body">
+            <div class="preset-section">
+                <p class="preset-heading">"Presets"</p>
+                <div class="preset-grid">{[
+                    ("Square post", 1080u32, 1080u32),
+                    ("Story", 1080, 1920),
+                    ("HD", 1280, 720),
+                    ("Full HD", 1920, 1080),
+                    ("Web banner", 1600, 900),
+                    ("Print A4", 1240, 1754),
+                ].into_iter().map(|(label, w, h)| {
+                    let glyph_style = if w >= h {
+                        format!("width:44px;aspect-ratio:{w}/{h}")
+                    } else {
+                        format!("height:44px;aspect-ratio:{w}/{h}")
+                    };
+                    let dims = format!("{w} × {h}");
+                    view! {
+                        <button type="button" class="preset-card"
+                            aria-pressed=move || (width.get() == w.to_string() && height.get() == h.to_string()).to_string()
+                            on:click=move |_| { width.set(w.to_string()); height.set(h.to_string()); }>
+                            <span class="preset-glyph-box"><span class="preset-glyph" style=glyph_style></span></span>
+                            <strong>{label}</strong>
+                            <span>{dims}</span>
+                        </button>
+                    }
+                }).collect_view()}</div>
+            </div>
+            <div class="create-fields">
+                <label>"Name"<input type="text" required maxlength="100" prop:value=move || name.get() on:input=move |e| name.set(event_target_value(&e)) /></label>
+                <div class="dimension-inputs"><label>"Width (px)"<input type="number" required min="1" max="8192" prop:value=move || width.get() on:input=move |e| width.set(event_target_value(&e)) /></label>
+                    <label>"Height (px)"<input type="number" required min="1" max="8192" prop:value=move || height.get() on:input=move |e| height.set(event_target_value(&e)) /></label></div>
+                <p class="dim-hint">"Max 8192 × 8192 px"</p>
+                <fieldset><legend>"Background"</legend><label class="choice"><input type="radio" name="bg" prop:checked=move || transparent.get() on:change=move |_| transparent.set(true)/>"Transparent"</label>
+                    <label class="choice"><input type="radio" name="bg" prop:checked=move || !transparent.get() on:change=move |_| transparent.set(false)/>"Solid color"</label>
+                    <Show when=move || !transparent.get()><input class="color-input" type="color" aria-label="Canvas background color" prop:value=move || color.get() on:input=move |e| color.set(event_target_value(&e))/></Show>
+                </fieldset>
+                <p class="form-error" role="alert">{move || error.get()}</p>
+            </div>
+        </div>
         <div class="dialog-buttons"><button class="action" type="button" on:click=move |_| close()>"Cancel"</button><button type="submit" class="action primary">"Create canvas"</button></div>
     </form></dialog> }
+}
+
+#[component]
+fn ShortcutsDialog(dialog: NodeRef<html::Dialog>) -> impl IntoView {
+    let close = move || {
+        if let Some(dialog) = dialog.get() {
+            dialog.close();
+        }
+    };
+    let rows: [(&str, &[&str]); 11] = [
+        ("Pan tool", &["H"]),
+        ("Zoom tool", &["Z"]),
+        ("Zoom in / out", &["+", "−"]),
+        ("Fit to screen", &["0"]),
+        ("100% zoom", &["1"]),
+        ("Pan canvas", &["Space", "Drag"]),
+        ("Nudge pan", &["Arrows"]),
+        ("Close active tool", &["Esc"]),
+        ("Undo", &["Ctrl", "Z"]),
+        ("Redo", &["Ctrl", "Shift", "Z"]),
+        ("Paste image on Home", &["Ctrl", "V"]),
+    ];
+    view! {
+        <dialog class="shortcuts-dialog" node_ref=dialog aria-labelledby="shortcuts-heading">
+            <div class="dialog-title">
+                <h2 id="shortcuts-heading">"Keyboard shortcuts"</h2>
+                <button type="button" class="icon-button" aria-label="Close dialog" on:click=move |_| close()><Icon kind="close"/></button>
+            </div>
+            <div class="shortcuts-body">
+                <table class="shortcuts-table">
+                    <tbody>
+                        {rows.into_iter().map(|(label, keys)| view! {
+                            <tr>
+                                <td>{label}</td>
+                                <td>{keys.iter().map(|k| view! { <kbd>{*k}</kbd> }).collect_view()}</td>
+                            </tr>
+                        }).collect_view()}
+                    </tbody>
+                </table>
+            </div>
+            <div class="dialog-buttons">
+                <button class="action primary" type="button" on:click=move |_| close()>"Done"</button>
+            </div>
+        </dialog>
+    }
 }
