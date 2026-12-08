@@ -92,12 +92,7 @@ button { cursor: pointer; }
 }
 .landing .nav-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 0; }
 .landing .home-wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-.landing .home-wordmark img { width: 36px; height: 36px; }
-.landing .brand-name {
-  color: #f5f1e8;
-  font: 600 27px/1 "Fahkwang", "DM Sans", sans-serif;
-  letter-spacing: -.055em;
-}
+.landing .home-wordmark .brand-wordmark { display: block; height: 36px; width: auto; max-width: 100%; image-rendering: pixelated; }
 .landing .nav-group { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
 .landing .nav-group p {
   margin: 10px 0 0;
@@ -211,6 +206,7 @@ button { cursor: pointer; }
 }
 @media (min-width: 826px) {
   .landing.nav-compact .nav-head { justify-content: center; padding: 16px 8px 6px; }
+  .landing.nav-compact .home-wordmark .brand-wordmark { width: 48px; height: auto; }
   .landing.nav-compact .home-wordmark span, .landing.nav-compact .nav-group span { display: none; }
   .landing.nav-compact .nav-group p { height: 1px; margin: 10px 2px; padding: 0; background: #444; overflow: hidden; font-size: 0; }
   .landing.nav-compact .nav-group :is(button, a) { justify-content: center; padding: 0; }
@@ -528,8 +524,7 @@ button { cursor: pointer; }
     padding: 10px 15px;
     background: #282828;
   }
-  .landing .mobile-head .home-wordmark img { width: 28px; height: 28px; }
-  .landing .mobile-head .home-wordmark span { font-size: 22px; }
+  .landing .mobile-head .home-wordmark .brand-wordmark { height: 28px; width: auto; }
   .landing .home-nav { display: none; width: min(270px, calc(100% - 40px)); overflow-y: auto; }
   .landing.nav-open .home-nav {
     display: flex;

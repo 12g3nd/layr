@@ -42,7 +42,7 @@ fn file_from_drop(event: DragEvent) -> Option<File> {
 
 #[component]
 fn Wordmark() -> impl IntoView {
-    view! { <img src="layr.svg" alt=""/><span class="brand-name">"Layr"</span> }
+    view! { <img class="brand-wordmark" src="media/layr-wordmark.png" alt="Layr"/> }
 }
 
 #[component]
